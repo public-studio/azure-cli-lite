@@ -154,6 +154,7 @@ try {
             'az.bat' = '"%~dp0runtime\node\node.exe" "%~dp0runtime\app\az.mjs" %*'
         }
         foreach ($name in $commands.Keys) {
+            if ($name -eq 'az.bat' -and (Test-Path -LiteralPath (Join-Path $root $name)) -and (Select-String -LiteralPath (Join-Path $root $name) -Pattern '^rem AZL_PORTABLE_LAUNCHER$' -Quiet)) { continue }
             $wrapper = @('@echo off', 'setlocal DisableDelayedExpansion', 'set "PATH=%~dp0runtime\node;%~dp0;%PATH%"', $commands[$name], 'exit /b %errorlevel%')
             [IO.File]::WriteAllLines((Join-Path $root $name), $wrapper, [Text.Encoding]::ASCII)
         }

@@ -6,12 +6,11 @@ This is an Azure CLI-compatible subset, not a replacement for the full Azure CLI
 
 ## Requirements
 
-- Windows
-- Node.js 20 or later installed and available as `node` on `PATH`
-- Python is not required.
-- Administrator privileges are not required when npm's global prefix is writable by the current user.
+- Windows x64 for the portable launcher.
+- No preinstalled Node.js, Python, Git, or administrator privileges are required for the portable launcher.
+- The optional npm installation requires Node.js 20 or later and a writable npm global prefix.
 
-## Install
+## Optional npm installation
 
 ```cmd
 npm install -g github:public-studio/azure-cli-lite
@@ -38,7 +37,7 @@ The existing implementation stores its MSAL token cache in `%LOCALAPPDATA%\az-au
 
 ## Installed size
 
-The installed npm dependency tree measured **5,979,085 bytes** (about **5.98 MB / 5.70 MiB**) with Node.js v24.14.0 and `@azure/msal-node` 7.2.4. This excludes the Node.js runtime. The command requires Node.js to be installed separately.
+The installed npm dependency tree measured **5,979,085 bytes** (about **5.98 MB / 5.70 MiB**) with Node.js v24.14.0 and `@azure/msal-node` 7.2.4. This excludes the Node.js runtime. The portable launcher includes its own Node.js runtime.
 
 ## Coexisting with the official Azure CLI
 
@@ -56,7 +55,7 @@ npm uninstall -g azure-cli-lite
 
 Uninstallation removes the npm package but leaves the per-user DPAPI-protected cache in place.
 
-## Portable launcher
+## Legacy temporary launcher (start-az.cmd)
 
 Download **start-az.cmd** from the [download link](https://raw.githubusercontent.com/public-studio/azure-cli-lite/main/start-az.cmd) and double-click it. The same file is in the main branch root. The launcher downloads its setup script to %TEMP% on first use, then downloads the official Node.js Windows x64 LTS ZIP and this package's source and dependencies into %TEMP%\azure-cli-lite\. It opens a regular Command Prompt with the portable node, npm, and az first on that process's PATH.
 
@@ -65,39 +64,38 @@ The first launch needs internet access and takes time to download and expand Nod
 In the opened Command Prompt, use node --version, npm --version, az login, az account show, and az account get-access-token. As with the npm installation, do not copy access-token values into logs or share them.
 
 
-## Portable commands (node.bat)
+## Recommended portable launcher (az.bat)
 
-Download only [node.bat](https://raw.githubusercontent.com/public-studio/azure-cli-lite/main/node.bat) and run it once. It reuses the existing portable setup, downloads the official Windows x64 Node.js LTS runtime and the azure-cli-lite dependencies, and generates the four command wrappers. No separate Command Prompt is opened.
+Download only [az.bat](https://raw.githubusercontent.com/public-studio/azure-cli-lite/main/az.bat) and double-click it to open a dedicated Command Prompt. The first run downloads and expands the official Windows x64 Node.js LTS runtime and azure-cli-lite dependencies. Subsequent runs reuse the installed files.
 
-The installation directory is `portable-tools` in the parent of the user-level TEMP directory (not the current session's TEMP directory). On RDSH, for example:
+```cmd
+az login
+az account show
+az account get-access-token --resource https://graph.microsoft.com
+node --version
+npm --version
+npx --version
+node server.mjs
+```
+
+To use the downloaded BAT directly from another shell, pass arguments (for example, `az.bat account show`). Argument-based execution preserves az output and exit codes without launcher messages on stdout.
+
+The installation directory is `portable-tools` in the parent of the user-level TEMP directory (not the current session's TEMP directory):
 
 ```text
 C:\Users\local_<username>\portable-tools\
+  az.bat
   node.bat
   npm.bat
   npx.bat
-  az.bat
   runtime\node\
   runtime\app\
 ```
 
-Find your installation directory in PowerShell:
+Find the actual installation directory in PowerShell:
 
 ```powershell
 Join-Path (Split-Path ([Environment]::GetEnvironmentVariable('TEMP','User'))) 'portable-tools'
 ```
 
-Add that directory to PATH yourself, before any other Node.js or Azure CLI installation. For example, in the current Command Prompt (replace the example path with your own):
-
-```cmd
-set "PATH=C:\Users\local_<username>\portable-tools;%PATH%"
-node --version
-npm --version
-npx --version
-node server.mjs
-az login
-az account show
-az account get-access-token --resource https://graph.microsoft.com
-```
-
-The launcher does not change persistent environment variables, the existing npm configuration, or the existing authentication cache. The wrappers only adjust PATH within their own process so child commands can locate the portable runtime. Initial setup requires internet access; subsequent launches reuse the installed runtime and print no setup messages. If the runtime is removed, run the downloaded node.bat again. Do not log access-token values. The original start-az.cmd launcher remains available.
+The dedicated CMD sets PATH for that process only. To use the commands from other shells by name, optionally add the installation directory to PATH yourself. No persistent environment changes are made by the launcher. The existing npm configuration and authentication cache are unchanged. Initial setup requires internet access; later launches reuse the installed runtime. The older node.bat and start-az.cmd entry points remain available. Do not log access-token values.
