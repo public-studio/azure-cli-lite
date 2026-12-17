@@ -1,0 +1,25 @@
+{
+  "name": "azure-cli-lite",
+  "version": "1.0.0",
+  "description": "Lightweight Azure CLI-compatible authentication commands for Windows",
+  "type": "module",
+  "bin": {
+    "az": "az.mjs"
+  },
+  "files": [
+    "az.mjs",
+    "az.cmd",
+    "README.md"
+  ],
+  "os": [
+    "win32"
+  ],
+  "license": "ISC",
+  "dependencies": {
+    "@azure/msal-node": "7.2.4"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/public-studio/azure-cli-lite.git"
+  }
+}
